@@ -1,0 +1,10 @@
+3501d0b 2026-12-21T14:57:35+02:00 Codex (AI assistance) | Add the original UCI data, input definitions and setup
+11b0a31 2026-12-21T14:57:36+02:00 Codex (AI assistance) | Implement NumPy KNN and trace the lecture example
+3342105 2026-12-21T15:02:24+02:00 Codex (AI assistance) | Keep identical inputs together and profile the training data
+1d0c3f5 2026-12-21T15:05:04+02:00 Codex (AI assistance) | Compare scaling and PCA, check KNN ties and tune six classifiers on grouped folds
+6c798b1 2026-12-21T15:05:15+02:00 Codex (AI assistance) | Select the forest and decision cutoff using validation predictions only
+8ed3a4e 2026-12-21T15:06:49+02:00 Codex (AI assistance) | Evaluate the locked models and stress the selected forest on test copies
+53138a7 2026-12-21T15:09:18+02:00 Codex (AI assistance) | Build the Flask prediction form and cost comparison page
+15a37b3 2026-12-21T15:10:41+02:00 Codex (AI assistance) | Add a portable browser copy with the same scores on all 631 test cases
+009039d 2026-12-21T15:14:55+02:00 Codex (AI assistance) | Report validation choices, test errors, robustness and limitations in eight pages
+e6d5837 2026-12-21T15:16:24+02:00 Codex (AI assistance) | Document the experiments and individual contribution, and add validation practice and tests
