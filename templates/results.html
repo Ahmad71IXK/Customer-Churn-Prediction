@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block main %}
+<div class="headline">
+  <div>
+    <div class="eyebrow">Final test &nbsp; / &nbsp; {{ winner.tn + winner.tp + winner.fn + winner.fp }} customers</div>
+    <h1>Model results</h1>
+    <p>We selected {{ choice.model }} on validation data. A missed leaver counts as {{ choice.missCost }} extra calls.</p>
+  </div>
+</div>
+<div class="summary dark">
+  {% for label, value in [('Leavers found', winner.tp|string + ' / ' + (winner.tp+winner.fn)|string),
+                          ('Missed leavers', winner.fn), ('Extra calls', winner.fp),
+                          ('Total cost', winner.cost|string + ' units')] %}
+    <div><span>{{ label }}</span><strong>{{ value }}</strong></div>
+  {% endfor %}
+</div>
+<section class="panel compare">
+  <h2>Random Forest confusion matrix</h2>
+  <p class="caption">Rows are the actual outcome; columns show the model decision at the selected cutoff.</p>
+  <div class="scroll">
+    <table class="matrix">
+      <thead><tr><th scope="col">Actual outcome</th><th scope="col">Predicted stay</th><th scope="col">Flagged to leave</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Stayed</th><td>{{ winner.tn }} <small>TN</small></td><td>{{ winner.fp }} <small>FP</small></td></tr>
+        <tr><th scope="row">Left</th><td>{{ winner.fn }} <small>FN</small></td><td>{{ winner.tp }} <small>TP</small></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">Cost = {{ winner.fp }} + {{ choice.missCost }} × {{ winner.fn }} = {{ winner.cost }} units.</p>
+</section>
+<section class="panel compare comparison">
+  <h2>Test set comparison</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th><th>Cost</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr class="{{ 'selected' if row.model == choice.model }}">
+          <th>{{ row.model }}</th>
+          {% for key in ['accuracy','precision','recall','f1','auc'] %}<td>{{ '%.3f'|format(row[key]) }}</td>{% endfor %}
+          <td>{{ row.cost }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">Each model uses its own cutoff from validation. The baseline always predicts that the customer stays.</p>
+</section>
+<div class="pair">
+  <section class="panel">
+    <h2>What if a missed customer costs more?</h2>
+    <p class="caption">Choose a cost to see the best cutoff for the forest on the validation predictions. This does not change the live model.</p>
+    <div class="choices">
+    {% for item in costs %}
+      <button class="ratio" data-row="{{ loop.index0 }}" aria-pressed="{{ 'true' if item.missCost == choice.missCost else 'false' }}">{{ item.missCost }}&times;</button>
+    {% endfor %}
+    </div>
+    <div id="demo" aria-live="polite">
+      {% for item in costs %}
+      <div class="scenario" {% if item.missCost != choice.missCost %}hidden{% endif %}>
+        <div class="rule"><span>Cutoff</span><strong>{{ '%.4f'|format(item.cutoff) }}</strong></div>
+        <div class="rule"><span>Missed customers</span><strong>{{ item.fn }}</strong></div>
+        <div class="rule"><span>Extra calls</span><strong>{{ item.fp }}</strong></div>
+        <div class="rule"><span>Cost units</span><strong>{{ item.cost }}</strong></div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Where did the model fail?</h2>
+    <p class="caption">We changed copies of the test inputs and kept the same labels. Each bar shows the F1 score.</p>
+    {% for item in stress %}
+    <div class="barLabel"><span>{{ item.case }}</span> <b>{{ '%.3f'|format(item.f1) }}</b></div>
+    <div class="bar"><div style="width: {{ item.f1 * 100 }}%"></div></div>
+    {% endfor %}
+    <p class="caption">A large change in calling habits can lead to more false alarms. Check new data before relying on these results.</p>
+  </section>
+</div>
+<script>
+  const buttons = document.querySelectorAll(".ratio")
+  buttons.forEach(button => button.addEventListener("click", () => {
+    buttons.forEach(other => other.setAttribute("aria-pressed", String(other === button)))
+    document.querySelectorAll(".scenario").forEach((row, i) => row.hidden = i !== Number(button.dataset.row))
+  }))
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer churn | {{ 'Prediction' if page == 'predict' else 'Model results' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="/">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#caff74"/>
+        <path d="M7 22v-4m6 4V9m6 13V13m6 9V6" stroke="#171c1c" stroke-width="3.4" stroke-linecap="round"/>
+      </svg>
+      Customer churn
+    </a>
+    <nav>
+      <a href="/" {{ 'aria-current=page' if page == 'predict' }}>Predict</a>
+      <a href="/results" {{ 'aria-current=page' if page == 'results' }}>Model results</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">{% block main %}{% endblock %}</main>
+<footer class="wrap"><span>Data Mining &amp; Machine Learning</span><span>UCI Iranian Churn &nbsp; / &nbsp; 3,150 records</span></footer>
+</body>
+</html>

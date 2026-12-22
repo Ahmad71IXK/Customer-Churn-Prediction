@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block main %}
+<div class="headline">
+  <div>
+    <div class="eyebrow">Telecom &nbsp; / &nbsp; Customer retention</div>
+    <h1>Who needs a follow-up?</h1>
+    <p>Use the first nine months of activity to predict who may leave by month 12.</p>
+  </div>
+</div>
+<div class="layout">
+  <section class="panel">
+    <div class="sectionTitle"><h2>Customer details</h2>
+      <div class="samples" aria-label="Example customers">
+        <a class="{{ 'active' if example == 'low' }}" href="/?example=low">Low usage</a>
+        <a class="{{ 'active' if example == 'regular' }}" href="/?example=regular">Regular use</a>
+      </div>
+    </div>
+    <form method="post" action="/" id="details">
+      {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+      {% for group, indices in [('Account', [9,2,8,3]), ('Activity', [5,4,7,6,0,1])] %}
+      <fieldset>
+        <legend>{{ group }}</legend>
+        <div class="fields">
+        {% for i in indices %}
+          <label>{{ labels[i] }}{% if i == 3 %} <small>(0 to 10)</small>{% endif %}
+          {% if i in options %}
+            <select name="{{ i }}" required>
+            {% for value, text in options[i].items() %}
+              <option value="{{ value }}" {{ 'selected' if values[i]|string == value|string }}>{{ text }}</option>
+            {% endfor %}
+            </select>
+          {% else %}
+            <input type="number" name="{{ i }}" value="{{ values[i] }}" min="0" step="1" max="{{ 10 if i == 3 else 10000000 }}" required>
+          {% endif %}
+          </label>
+        {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+      <button class="submit" type="submit">Predict churn <span aria-hidden="true">&#8594;</span></button>
+    </form>
+  </section>
+  <aside>
+    <section class="dark" aria-live="polite">
+      <div class="eyebrow">Prediction &nbsp; / &nbsp; {{ choice.model }}</div>
+      <div id="pending" {% if score != none %}hidden{% endif %}><h2>Ready to check</h2><p>Enter customer details and select Predict churn to get a new score.</p></div>
+      {% if score != none %}
+      {% set flag = score >= choice.cutoff %}
+      <div id="prediction">
+        <div class="gauge">
+          <svg viewBox="0 0 280 159" role="img" aria-label="Model score {{ '%.3f'|format(score) }}">
+            <path d="M22 136 A118 118 0 0 1 258 136" fill="none" stroke="#384345" stroke-width="16" stroke-linecap="round"/>
+            <path d="M22 136 A118 118 0 0 1 258 136" pathLength="100" fill="none" stroke="{{ '#caff74' if flag else '#74dace' }}" stroke-width="16" stroke-linecap="round" stroke-dasharray="{{ 100*score }} 100"/>
+            <path d="M4 136h36" stroke="white" stroke-width="3" transform="rotate({{ choice.cutoff*180 }} 140 136)"/>
+            <text x="140" y="110" text-anchor="middle" fill="white" font-size="44" font-weight="600">{{ '%.3f'|format(score) }}</text>
+            <text x="140" y="135" text-anchor="middle" fill="#b6c5c0" font-size="13">Model score</text>
+            <text x="22" y="158" text-anchor="middle" fill="#b6c5c0" font-size="11">0</text>
+            <text x="258" y="158" text-anchor="middle" fill="#b6c5c0" font-size="11">1</text>
+          </svg>
+        </div>
+        <h2>{{ 'Likely to leave' if flag else 'Likely to stay' }}</h2>
+        <p>{{ 'Review this account before making a call.' if flag else 'No follow-up is suggested at this cutoff.' }}</p>
+        <div class="rule"><span>Decision cutoff</span><strong>{{ '%.4f'|format(choice.cutoff) }}</strong></div>
+        <div class="rule"><span>Input</span><strong>{{ 'Example customer' if example else 'Your values' }}</strong></div>
+        {% if outside %}<p class="warning">Outside the training range for {{ outside | join(', ') }}. Check these values before using the result.</p>{% endif %}
+      </div>
+      {% endif %}
+    </section>
+    <section class="note">
+      <h3>How to read this score</h3>
+      <p>The white mark shows the cutoff. A score at or above it flags the account. This is a model score, not the actual chance of leaving. Check the account before taking action.</p>
+      <a href="/results">See how the model performed &#8599;</a>
+    </section>
+  </aside>
+</div>
+<script>
+  document.getElementById("details").addEventListener("input", () => {
+    const prediction = document.getElementById("prediction")
+    if (prediction) prediction.hidden = true
+    document.getElementById("pending").hidden = false
+    document.querySelectorAll(".samples a").forEach(link => link.classList.remove("active"))
+  })
+</script>
+{% endblock %}
